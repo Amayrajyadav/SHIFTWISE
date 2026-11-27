@@ -77,9 +77,28 @@ In the fast-paced environment of small and mid-sized restaurants, critical opera
 | `GET` | `/api/v1/entries/search` | Full-text and structured parameter search across operational memory |
 | `GET` | `/api/v1/entries` | Filterable operational memory records (status, priority, category, shift) |
 | `POST` | `/api/v1/entries/{id}/resolve` | Formally resolves an open issue with resolution notes |
+| `POST` | `/api/v1/handovers/briefing` | **Intelligent Shift Briefing (Milestone 4)**: Synthesizes voice-accessible handover briefing from memory records |
+| `GET` | `/api/v1/handovers/briefing` | GET accessor for shift briefing by incoming shift |
 | `GET` | `/api/v1/handovers/current-summary` | Live summary of pending records for shift handover |
 | `POST` | `/api/v1/handovers` | Records official shift handover between leads |
 | `GET` | `/api/v1/activities` | Immutable operational audit trail |
+
+---
+
+## Intelligent Shift Handover Briefing Engine (Milestone 4)
+
+The shift handover engine empowers incoming restaurant leads to immediately understand pending issues from preceding operations:
+- **Shift-Aware Sequencing**: Supports `morning`, `afternoon`, `evening`, and `night` shifts using a consistent 4-shift cyclic predecessor sequence.
+- **Categorized Issue Clusters**:
+  - `pending_orders`: Delayed customer orders, table food issues, and dish preparation blocks.
+  - `kitchen_equipment`: Burner, tandoor, deep freezer, exhaust, and refrigeration flags.
+  - `supplier_delivery`: Vendor shortages, packaging delays, and raw inventory alerts.
+  - `customer_front_of_house`: POS printer jams, billing counter issues, and dining room notes.
+  - `carried_forward`: Lingering unresolved issues originating prior to the immediate previous shift.
+  - `recently_resolved`: Contextual list of recently resolved operational records.
+- **Voice Accessibility**: Natural-language spoken briefing paragraph rendered via browser `SpeechSynthesis` with read aloud, stop, and replay controls, backed by 100% text fallback.
+- **In-Cockpit Resolution**: Direct quick-action buttons on each briefing card allowing incoming staff to resolve issues directly through the verified resolution modal without losing briefing context.
+- **Strict Read-Only Guarantee**: Briefing generation performs zero database writes, zero status mutations, and zero synthetic hallucinations.
 
 ---
 
@@ -121,7 +140,7 @@ Access at [http://localhost:5173](http://localhost:5173).
 
 ## Running Automated Tests
 
-Run the complete backend test suite (28 automated tests covering health checks, entries, two-stage voice capture, confirmation persistence, transcript preservation, ambiguity detection, Hindi/Telugu vocabulary, shift handovers, and conversational memory retrieval with source attribution):
+Run the complete backend test suite (42 automated tests covering health checks, operational entries, two-stage voice capture, confirmation persistence, transcript preservation, ambiguity detection, Hindi/Telugu vocabulary, shift sequence logic, conversational memory retrieval with source attribution, and intelligent shift handover briefings):
 ```bash
 $env:PYTHONPATH='backend'; python -m pytest backend/tests -v
 ```

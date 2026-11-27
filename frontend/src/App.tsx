@@ -167,7 +167,9 @@ export const App: React.FC = () => {
                 summary={handoverSummary}
                 handovers={handovers}
                 openEntries={entries.filter((e) => e.status !== 'resolved')}
+                entries={entries}
                 onSubmitHandover={handleSubmitHandover}
+                onOpenResolve={setResolveTarget}
               />
             )}
 

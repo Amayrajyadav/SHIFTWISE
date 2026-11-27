@@ -137,3 +137,30 @@ export interface HealthResponse {
   database: string;
   timestamp: string;
 }
+
+// Milestone 4: Intelligent Shift Handover Briefing Types
+export interface ShiftBriefingRequest {
+  incoming_shift?: string;
+  language?: string;
+}
+
+export interface ShiftBriefingCategorized {
+  pending_orders: OperationalEntry[];
+  kitchen_equipment: OperationalEntry[];
+  supplier_delivery: OperationalEntry[];
+  customer_front_of_house: OperationalEntry[];
+  carried_forward: OperationalEntry[];
+  recently_resolved: OperationalEntry[];
+}
+
+export interface ShiftBriefingResponse {
+  incoming_shift: string;
+  previous_shift: string;
+  total_unresolved_count: number;
+  high_priority_count: number;
+  spoken_summary: string;
+  categorized_items: ShiftBriefingCategorized;
+  all_unresolved: OperationalEntry[];
+  clarification_needed: boolean;
+  clarification_prompt?: string | null;
+}

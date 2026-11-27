@@ -6,6 +6,8 @@ import type {
   VoiceProcessResponse,
   ShiftHandover,
   ShiftHandoverSummary,
+  ShiftBriefingResponse,
+  ShiftBriefingRequest,
   ActivityLog,
   HealthResponse,
   Category,
@@ -161,6 +163,14 @@ export const api = {
 
   async getHandoverSummary(): Promise<ShiftHandoverSummary> {
     return fetchJson<ShiftHandoverSummary>(`${API_BASE}/handovers/current-summary`);
+  },
+
+  // Milestone 4: Intelligent Shift Handover Briefing
+  async getShiftBriefing(data: ShiftBriefingRequest): Promise<ShiftBriefingResponse> {
+    return fetchJson<ShiftBriefingResponse>(`${API_BASE}/handovers/briefing`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   },
 
   async getHandovers(): Promise<ShiftHandover[]> {

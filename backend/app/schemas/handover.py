@@ -33,3 +33,33 @@ class ShiftHandoverSummary(BaseModel):
     active_shift: str
     current_date: str
     pending_entries: List[OperationalEntryResponse]
+
+
+class ShiftBriefingRequest(BaseModel):
+    incoming_shift: Optional[str] = None
+    language: str = "en-IN"
+
+
+class ShiftBriefingCategorized(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    pending_orders: List[OperationalEntryResponse] = []
+    kitchen_equipment: List[OperationalEntryResponse] = []
+    supplier_delivery: List[OperationalEntryResponse] = []
+    customer_front_of_house: List[OperationalEntryResponse] = []
+    carried_forward: List[OperationalEntryResponse] = []
+    recently_resolved: List[OperationalEntryResponse] = []
+
+
+class ShiftBriefingResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    incoming_shift: str
+    previous_shift: str
+    total_unresolved_count: int
+    high_priority_count: int
+    spoken_summary: str
+    categorized_items: ShiftBriefingCategorized
+    all_unresolved: List[OperationalEntryResponse]
+    clarification_needed: bool = False
+    clarification_prompt: Optional[str] = None
