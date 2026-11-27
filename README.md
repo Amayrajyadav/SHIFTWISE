@@ -112,29 +112,66 @@ The conversational retrieval engine enables incoming shift staff to query instit
 
 ---
 
+---
+
+## Prerequisites
+
+- **Python**: 3.10+ (tested with Python 3.12 / 3.14)
+- **Node.js**: 18+ (tested with Node 20 / 22 / 24) and npm
+- **Docker & Docker Compose** (Optional for containerized deployment)
+- Modern web browser (Chrome, Edge, or Safari recommended for Web Speech recognition and SpeechSynthesis)
+
+---
+
+## Environment Configuration
+
+SHIFTWISE starts **completely out-of-the-box with safe default configuration**.
+- **No paid API keys, external LLMs, or cloud subscriptions are required.**
+- The application automatically initializes its SQLite schema and database tables upon startup.
+- An example environment configuration is provided in [`.env.example`](file:///d:/SHIFTWISE/.env.example).
+
+| Variable | Default Value | Description |
+|---|---|---|
+| `PORT` | `8000` | Backend server port |
+| `HOST` | `0.0.0.0` | Backend bind host |
+| `DATABASE_URL` | `sqlite:///./shiftwise.db` | SQLAlchemy SQLite database path |
+| `VITE_API_BASE_URL` | `/api/v1` | Frontend API reverse-proxy / base path |
+
+---
+
 ## Installation & Execution
 
-### Option A: Running with Docker Compose
+### Option A: Running with Docker Compose (Recommended for Judges)
+
+If Docker is installed on your evaluation environment:
 ```bash
 docker compose up --build
 ```
 - **Frontend Dashboard**: [http://localhost:3000](http://localhost:3000) (also exposed on port 5173)
 - **Backend API & Swagger Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- **Persistent Volume**: Persistent SQLite database is stored in the Docker volume `shiftwise-data` mounted at `/data/shiftwise.db` ensuring zero data loss across container restarts.
+
+To stop the containers:
+```bash
+docker compose down
+```
 
 ### Option B: Running Locally (Development Mode)
 
 #### 1. Backend Setup
 ```bash
 cd backend
+pip install -r requirements.txt
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 #### 2. Frontend Setup
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
-Access at [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ---
 
@@ -150,3 +187,26 @@ Verify frontend TypeScript compilation and bundling:
 cd frontend
 npm run build
 ```
+
+---
+
+## Troubleshooting
+
+1. **Port 8000 or 5173 already in use**:
+   - Check if an existing background process is running:
+     - Windows: `Get-NetTCPConnection -LocalPort 8000, 5173`
+     - Linux/macOS: `lsof -i :8000,5173`
+   - Terminate the conflicting process or change `PORT` in the configuration.
+2. **Browser Microphone / Speech Recognition Warning**:
+   - Web Speech API (`SpeechRecognition`) requires microphone permissions in Chrome or Edge.
+   - If evaluated in a sandboxed, headless, or firewalled environment without speech network connectivity, the browser will surface an informative banner (`Speech recognition error: network`). In such cases, use the **Clearly Labelled Text Input Fallback** which executes the exact same deterministic parsing and two-stage review pipeline.
+3. **Audio Playback in Unattended Environments**:
+   - If browser autoplay policies block initial speech playback, click the **"Read Aloud"** or **"Replay"** button. The complete verbatim text transcript of the briefing is always rendered in the callout box for 100% text accessibility.
+
+---
+
+## Known Limitations
+
+1. **Indic Native Script Keyword Parsing**: While Hindi (Devanagari) and Telugu native script transcripts are preserved 100% verbatim in database records and search queries, domain tokenization (e.g. recognizing specific Indian dish names or table numbers) is optimized for Indian English phonetic terminology.
+2. **Compound Conjunction Queries**: Queries joining two disparate questions into a single sentence (e.g., *"Did the chicken arrive and also what is the AC technician's phone number?"*) will match against the primary detected entity.
+3. **Headless Docker Speech Support**: Running in a headless server environment without audio output devices relies on the verbatim text briefing interface.
