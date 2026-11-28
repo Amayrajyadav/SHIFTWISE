@@ -57,11 +57,12 @@ class QueryIntentParser:
 
         # 1. Check for empty / vague query
         if not lower or len(lower.split()) < 2:
+            prompt = "Which table number are you asking about? (e.g. Table 4)" if "table" in lower else "Could you please specify what operational issue, table, or item you'd like to ask about?"
             return {
                 "intent": "AMBIGUOUS",
                 "filters": QueryFilters(),
                 "clarification_needed": True,
-                "clarification_prompt": "Could you please specify what operational issue, table, or item you'd like to ask about?"
+                "clarification_prompt": prompt
             }
 
         clarification_needed = False

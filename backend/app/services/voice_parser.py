@@ -117,6 +117,7 @@ class VoiceParserService:
         r"(?:tandoor(?:\s+burner)?|burner(?:\s+\d+)?|stove|chimney|exhaust)",
         r"(?:pos(?:\s+machine)?|billing printer|thermal (?:paper )?roll|card machine|scanner)",
         r"(?:ac(?:\s+unit)?|air conditioner|water filter|ro filter|mixer grinder|geyser|generator)",
+        r"(?:biryanis?|chicken biryani|veg biryani|mutton biryani)",
         r"(?:packaging (?:boxes|containers)?|biryani (?:boxes|containers)|takeaway boxes)",
         r"(?:paneer|milk|curd|chicken|gravy|tomatoes?|onions?|potatoes?|cheese|oil|gas cylinder)",
         r"(?:tamatar|pyaz|doodh|dahi|aloo|chulha|bartan|paalu|ullipayalu)"
@@ -128,13 +129,14 @@ class VoiceParserService:
     ]
 
     QUANTITY_PATTERNS = [
+        r"\b((?:one|two|three|four|five|\d+)\s+(?:biryanis?|plates?|orders?|portions?|boxes|containers?|packets?|units?|pieces?|pcs|rolls?|bottles?|cylinders?|bags?))\b",
         r"\b(\d+(?:\.\d+)?\s*(?:kg|kgs|kilo|kilos|litres?|liters?|ltr|boxes|containers?|packets?|units?|pieces?|pcs|rolls?|bottles?|cylinders?|bags?|left|only))\b",
         r"\b(?:only\s+)?(\d+)\s+(?:boxes|containers?|packets?|units?|pieces?|pcs|rolls?|bottles?|cylinders?)\b",
         r"\b(?:only\s+)?(\d+)\s+left\b"
     ]
 
     REASON_PATTERNS = [
-        r"(?:because|due to|as|reason is|issue is|since)\s+([^.,;]+)",
+        r"\b(?:because|due to|as|reason is|issue is|since)\b\s+([^.,;]+)",
         r"(?:loose|leaking(?: water)?|not working|stopped working|broken|low pressure|low flame|temperature rising|finished|empty|sparking|smelling)",
         r"(?:kharab ho gaya|chal nahi raha|pani tapak raha|pani cheyatledu|virigipoyindi)"
     ]

@@ -31,9 +31,9 @@ export const Navigation: React.FC<NavigationProps> = ({
   ];
 
   return (
-    <nav className="w-full border-b border-zinc-800/80 bg-zinc-950/60 sticky top-16 z-30">
+    <nav className="w-full border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-xl sticky top-16 z-30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex space-x-1 sm:space-x-4 overflow-x-auto py-2 no-scrollbar">
+        <div className="flex space-x-1 sm:space-x-2 overflow-x-auto py-2 scrollbar-none">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -41,13 +41,13 @@ export const Navigation: React.FC<NavigationProps> = ({
               <button
                 key={tab.key}
                 onClick={() => onTabChange(tab.key)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer shrink-0 ${
                   isActive
                     ? 'bg-zinc-800 text-white shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60'
                 } ${tab.highlight && !isActive ? 'text-amber-400/90 hover:text-amber-300' : ''}`}
               >
-                <Icon className={`w-4 h-4 ${tab.highlight && !isActive ? 'text-amber-400' : ''}`} />
+                <Icon className={`w-3.5 sm:w-4 h-3.5 sm:h-4 ${tab.highlight && !isActive ? 'text-amber-400' : ''}`} />
                 <span>{tab.label}</span>
                 {typeof tab.badge === 'number' && tab.badge > 0 && (
                   <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-zinc-700 text-zinc-200">

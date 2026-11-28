@@ -100,7 +100,7 @@ export const ShiftHandoverView: React.FC<ShiftHandoverViewProps> = ({
 
   useEffect(() => {
     fetchBriefing(incomingShift);
-  }, [fetchBriefing, incomingShift]);
+  }, [fetchBriefing, incomingShift, openEntries.length]);
 
   // Voice playback actions
   const handleReadAloud = () => {
