@@ -10,58 +10,58 @@ export const ActivityHistoryView: React.FC<ActivityHistoryViewProps> = ({ activi
   const getActionIcon = (action: string) => {
     switch (action) {
       case 'ENTRY_CREATED':
-        return <PlusCircle className="w-4 h-4 text-amber-400" />;
+        return <PlusCircle className="w-4 h-4 text-primary" />;
       case 'ENTRY_RESOLVED':
-        return <CheckCircle2 className="w-4 h-4 text-emerald-400" />;
+        return <CheckCircle2 className="w-4 h-4 text-success" />;
       case 'HANDOVER_COMPLETED':
-        return <ArrowRightLeft className="w-4 h-4 text-blue-400" />;
+        return <ArrowRightLeft className="w-4 h-4 text-secondary" />;
       default:
-        return <Edit3 className="w-4 h-4 text-zinc-400" />;
+        return <Edit3 className="w-4 h-4 text-text-secondary" />;
     }
   };
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-white">
+        <h2 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-text-primary">
           Activity & Audit History
         </h2>
-        <p className="text-xs text-zinc-400 mt-1">
+        <p className="text-sm text-text-secondary mt-1">
           Chronological immutable record of operational updates, voice submissions, and shift resolutions.
         </p>
       </div>
 
-      <div className="p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800 space-y-6">
+      <div className="sw-card p-5 sm:p-6 space-y-6">
         {activities.length === 0 ? (
-          <div className="p-8 text-center text-zinc-500 text-xs italic">
+          <div className="p-8 text-center text-text-secondary text-sm">
             No activity logged yet.
           </div>
         ) : (
-          <div className="relative border-l border-zinc-800 ml-3 space-y-6">
+          <div className="relative border-l border-border ml-3 space-y-6">
             {activities.map((act) => (
-              <div key={act.id} className="relative pl-6 group">
-                {/* Dot */}
-                <div className="absolute -left-2.5 top-0.5 w-5 h-5 rounded-full bg-zinc-950 border border-zinc-700 flex items-center justify-center">
+              <div key={act.id} className="relative pl-6">
+                {/* Timeline dot */}
+                <div className="absolute -left-2.5 top-0.5 w-5 h-5 rounded-full bg-surface border border-border flex items-center justify-center shadow-xs">
                   {getActionIcon(act.action)}
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 font-mono">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary font-mono">
                       {act.action.replace('_', ' ')}
                     </span>
-                    <span className="text-[10px] text-zinc-600">•</span>
-                    <span className="text-[11px] text-zinc-500">
+                    <span className="text-xs text-border">•</span>
+                    <span className="text-[13px] text-text-secondary">
                       {new Date(act.created_at).toLocaleString([], {
                         month: 'short',
                         day: 'numeric',
                         hour: '2-digit',
                         minute: '2-digit',
-                        second: '2-digit'
+                        second: '2-digit',
                       })}
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-200 font-medium leading-relaxed">
+                  <p className="text-sm sm:text-base text-text-primary font-medium leading-relaxed">
                     {act.details}
                   </p>
                 </div>

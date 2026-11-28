@@ -10,45 +10,47 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ health, activeShift, onOpenVoice }) => {
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-zinc-950/95 border-b border-zinc-800 shadow-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header className="sticky top-0 z-40 w-full bg-surface border-b border-border shadow-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
         {/* Brand identity */}
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/20 text-zinc-950">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-[8px] bg-primary flex items-center justify-center text-white shrink-0 shadow-xs">
             <Mic className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-bold tracking-tight text-lg text-white">SHIFTWISE</span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700/50">
+              <span className="font-semibold tracking-tight text-lg text-text-primary truncate">
+                SHIFTWISE
+              </span>
+              <span className="text-[11px] font-medium px-1.5 py-0.5 rounded-[6px] bg-gray-100 text-text-secondary border border-border">
                 v1.0
               </span>
             </div>
-            <p className="text-[11px] text-zinc-400 hidden sm:block">
+            <p className="text-[12px] text-text-secondary hidden sm:block truncate">
               Operational Memory for Restaurant Shifts
             </p>
           </div>
         </div>
 
         {/* Center / Right controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Active Shift Indicator */}
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">
-            <Clock className="w-3.5 h-3.5 text-amber-400" />
-            <span className="font-medium text-white">{activeShift || 'Current Shift'}</span>
+          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-background border border-border text-[13px] text-text-secondary">
+            <Clock className="w-3.5 h-3.5 text-primary" />
+            <span className="font-medium text-text-primary">{activeShift || 'Current Shift'}</span>
           </div>
 
           {/* Backend Status indicator */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs">
+          <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-[8px] bg-background border border-border text-[13px]">
             {health?.status === 'ok' ? (
               <>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
-                <span className="text-zinc-300 hidden sm:inline">Engine Ready</span>
+                <span className="w-2 h-2 rounded-full bg-success shrink-0"></span>
+                <span className="text-text-secondary font-medium hidden sm:inline">Engine Ready</span>
               </>
             ) : (
               <>
-                <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
-                <span className="text-rose-400 hidden sm:inline">Connecting...</span>
+                <AlertCircle className="w-3.5 h-3.5 text-error shrink-0" />
+                <span className="text-error font-medium hidden sm:inline">Connecting...</span>
               </>
             )}
           </div>
@@ -56,10 +58,11 @@ export const Header: React.FC<HeaderProps> = ({ health, activeShift, onOpenVoice
           {/* Prominent Voice Quick Trigger */}
           <button
             onClick={onOpenVoice}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 text-xs font-semibold shadow-md shadow-amber-500/20 transition-all duration-150 cursor-pointer"
+            className="sw-btn-primary !min-h-[44px] !px-3 sm:!px-4 !text-[14px]"
           >
-            <Mic className="w-3.5 h-3.5" />
-            <span>Record Update</span>
+            <Mic className="w-4 h-4 shrink-0" />
+            <span className="hidden xs:inline sm:inline">Record Update</span>
+            <span className="xs:hidden sm:hidden">Speak</span>
           </button>
         </div>
       </div>
