@@ -41,15 +41,20 @@ export const Header: React.FC<HeaderProps> = ({ health, activeShift, onOpenVoice
           </div>
 
           {/* Backend Status indicator */}
-          <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-[8px] bg-background border border-border text-[13px]">
+          <div
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-[8px] bg-background border border-border text-xs sm:text-[13px]"
+            title={health?.status === 'ok' ? 'Engine Ready' : 'Connecting...'}
+          >
             {health?.status === 'ok' ? (
               <>
                 <span className="w-2 h-2 rounded-full bg-success shrink-0"></span>
+                <span className="text-text-secondary font-medium sm:hidden">Ready</span>
                 <span className="text-text-secondary font-medium hidden sm:inline">Engine Ready</span>
               </>
             ) : (
               <>
                 <AlertCircle className="w-3.5 h-3.5 text-error shrink-0" />
+                <span className="text-error font-medium sm:hidden">Syncing</span>
                 <span className="text-error font-medium hidden sm:inline">Connecting...</span>
               </>
             )}

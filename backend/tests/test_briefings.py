@@ -285,3 +285,63 @@ def test_10_correct_record_ids_passed_to_resolution_workflow(client, seed_briefi
     data2 = res2.json()
     new_pending_order_ids = [r["id"] for r in data2["categorized_items"]["pending_orders"]]
     assert target_id not in new_pending_order_ids
+
+
+def test_11_no_duplicate_records_across_categories_and_accurate_counts(client):
+    """
+    Regression: Each unresolved record must appear in exactly one primary category,
+    and unrelated general/FOH records must not inflate Kitchen & Equipment counts.
+    """
+    records = [
+        {
+            "title": "Deep freezer temperature check & gasket maintenance",
+            "transcript": "Deep freezer 2 gasket loose urgently need repair",
+            "category": "maintenance",
+            "priority": "urgent",
+            "shift_type": "morning",
+            "logged_by": "Vikram",
+        },
+        {
+            "title": "Table 4 AC unit leaking water",
+            "transcript": "Table 4 AC unit leaking water onto floor",
+            "category": "maintenance",
+            "priority": "urgent",
+            "shift_type": "evening",
+            "location": "Table 4",
+            "logged_by": "Lead Ramesh",
+        },
+        {
+            "title": "General guest seating note",
+            "transcript": "Guest requested quiet corner seating",
+            "category": "general",
+            "priority": "medium",
+            "shift_type": "evening",
+            "logged_by": "Host",
+        },
+    ]
+    for r in records:
+        assert client.post("/api/v1/entries", json=r).status_code == 201
+
+    res = client.post("/api/v1/handovers/briefing", json={"incoming_shift": "night"})
+    assert res.status_code == 200
+    data = res.json()
+    cats = data["categorized_items"]
+
+    # Collect IDs across the 4 mutually-exclusive operational categories
+    cat_lists = [
+        cats["pending_orders"],
+        cats["kitchen_equipment"],
+        cats["supplier_delivery"],
+        cats["customer_front_of_house"],
+    ]
+    all_cat_ids = [item["id"] for lst in cat_lists for item in lst]
+    assert len(all_cat_ids) == len(set(all_cat_ids)), "Record appeared in multiple briefing categories!"
+    assert len(all_cat_ids) == data["total_unresolved_count"]
+
+    # Kitchen & Equipment must only contain the 2 maintenance records, not the general seating note
+    assert len(cats["kitchen_equipment"]) == 2
+    # Both urgent records must be included in the spoken summary
+    spoken = data["spoken_summary"]
+    assert "Deep freezer temperature check & gasket maintenance" in spoken
+    assert "Table 4 AC unit leaking water" in spoken
+    assert spoken.count("Table 4 AC unit leaking water") == 1

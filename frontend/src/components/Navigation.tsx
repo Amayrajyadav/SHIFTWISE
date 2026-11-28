@@ -32,8 +32,8 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   return (
     <nav className="w-full border-b border-border bg-surface sticky top-16 z-30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex space-x-1 sm:space-x-2 overflow-x-auto py-1.5 scrollbar-none">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 py-1.5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -41,7 +41,7 @@ export const Navigation: React.FC<NavigationProps> = ({
               <button
                 key={tab.key}
                 onClick={() => onTabChange(tab.key)}
-                className={`relative flex items-center gap-2 min-h-[44px] px-3 sm:px-3.5 py-2 rounded-[8px] text-[13px] sm:text-[14px] font-medium transition-colors whitespace-nowrap cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                className={`relative flex items-center gap-1.5 sm:gap-2 min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-[8px] text-xs sm:text-[14px] font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                   isActive
                     ? 'bg-primary/10 text-primary font-semibold'
                     : 'text-text-secondary hover:text-text-primary hover:bg-gray-100/80'
