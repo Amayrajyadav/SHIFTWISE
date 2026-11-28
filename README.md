@@ -24,9 +24,9 @@ In the fast-paced environment of small and mid-sized restaurants, critical opera
 1. **Correctness takes priority over feature quantity**: Every state change is validated, previewed, and audited.
 2. **Voice is the primary interaction method**: Prominent voice recording console with Web Speech recognition, editable transcripts, and SpeechSynthesis audio confirmations.
 3. **Never fabricate operational information**: Strict, deterministic extraction; unknown or missing fields are represented as `None` or `"unknown"` rather than guessed.
-4. **Preserve original transcripts & histories**: Raw audio transcripts are immutably stored in the database.
+4. **Preserve original transcripts & histories**: Raw audio transcripts and native-script text entries are immutably stored in the database.
 5. **Two-Stage Analysis & Confirmation**: Stage A analyzes speech without DB persistence; Stage B allows editing and requires explicit confirmation before saving.
-6. **Zero unnecessary dependencies / external services**: Runs completely offline without paid APIs, credit cards, or external cloud subscriptions.
+6. **Zero external API dependencies / no paid services**: Backend runs locally without paid API keys, credit cards, or external cloud subscriptions. (Note: Browser Web Speech API in Chromium relies on browser-level speech services and standard internet connectivity; the built-in text fallback operates independently).
 7. **Never pretend an unavailable integration is functional**: Unambiguous status indicators, language detection guards, and a dedicated text input fallback.
 
 ---
@@ -114,6 +114,33 @@ The conversational retrieval engine enables incoming shift staff to query instit
 
 ---
 
+## Architecture & System Flow
+
+```
+   [ Floor Staff Voice / Text ]
+                 │
+                 ▼
+  ┌──────────────────────────────┐
+  │  React 19 + TypeScript SPA   │  (Web Speech API / SpeechSynthesis / Text Fallback)
+  └──────────────┬───────────────┘
+                 │ HTTP (Reverse proxied via Nginx in Docker or direct in Dev)
+                 ▼
+  ┌──────────────────────────────┐
+  │     FastAPI Backend Core     │
+  │  ├── VoiceParserService      │  (Deterministic Domain Extraction)
+  │  ├── QueryIntentParser       │  (Intent & 4-Shift Sequence Engine)
+  │  ├── RetrievalService        │  (Read-Only Factual Memory Synthesis)
+  │  └── BriefingService         │  (Categorized Handover Intelligence)
+  └──────────────┬───────────────┘
+                 │ SQLAlchemy 2.0 ORM
+                 ▼
+  ┌──────────────────────────────┐
+  │  SQLite Persistent Database  │  (Zero-mutation queries, volume-backed /data)
+  └──────────────────────────────┘
+```
+
+---
+
 ## Prerequisites
 
 - **Python**: 3.10+ (tested with Python 3.12 / 3.14)
@@ -141,22 +168,25 @@ SHIFTWISE starts **completely out-of-the-box with safe default configuration**.
 
 ## Installation & Execution
 
-### Option A: Running with Docker Compose (Recommended for Judges)
+### Option A: Running with Docker Compose
 
-If Docker is installed on your evaluation environment:
+For containerized evaluation:
 ```bash
 docker compose up --build
 ```
 - **Frontend Dashboard**: [http://localhost:3000](http://localhost:3000) (also exposed on port 5173)
 - **Backend API & Swagger Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **Persistent Volume**: Persistent SQLite database is stored in the Docker volume `shiftwise-data` mounted at `/data/shiftwise.db` ensuring zero data loss across container restarts.
+- **Persistent Storage**: Persistent SQLite database is stored in Docker volume `shiftwise-data` mounted at `/data/shiftwise.db`.
+
+> [!NOTE]
+> **Docker Evaluation Disclosure**: Dockerfiles and `docker-compose.yml` are standardized, syntax-verified, and modular. Live container startup was not executed on the development host due to the absence of the Docker engine on this Windows environment; full functionality was verified under native execution.
 
 To stop the containers:
 ```bash
 docker compose down
 ```
 
-### Option B: Running Locally (Development Mode)
+### Option B: Running Locally (Development Mode — Fully Verified)
 
 #### 1. Backend Setup
 ```bash
@@ -177,16 +207,23 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## Running Automated Tests
 
-Run the complete backend test suite (42 automated tests covering health checks, operational entries, two-stage voice capture, confirmation persistence, transcript preservation, ambiguity detection, Hindi/Telugu vocabulary, shift sequence logic, conversational memory retrieval with source attribution, and intelligent shift handover briefings):
+Run the complete backend test suite (50 automated tests covering health probes, operational entries, two-stage voice analyze and confirmation, transcript preservation, ambiguity detection, Hindi/Telugu vocabulary, shift sequence logic, conversational retrieval with source attribution, intelligent shift briefings, and negative/edge cases):
 ```bash
 $env:PYTHONPATH='backend'; python -m pytest backend/tests -v
 ```
 
-Verify frontend TypeScript compilation and bundling:
+Verify frontend TypeScript compilation and production bundling:
 ```bash
 cd frontend
 npm run build
 ```
+
+---
+
+## Demonstration Video & Screenshots
+
+- **Architecture Documentation**: [docs/architecture.md](file:///d:/SHIFTWISE/docs/architecture.md)
+- **3-Minute Demonstration Script**: [docs/demo_guide.md](file:///d:/SHIFTWISE/docs/demo_guide.md)
 
 ---
 
@@ -196,17 +233,21 @@ npm run build
    - Check if an existing background process is running:
      - Windows: `Get-NetTCPConnection -LocalPort 8000, 5173`
      - Linux/macOS: `lsof -i :8000,5173`
-   - Terminate the conflicting process or change `PORT` in the configuration.
+   - Terminate conflicting processes or adjust `PORT` in `.env`.
 2. **Browser Microphone / Speech Recognition Warning**:
-   - Web Speech API (`SpeechRecognition`) requires microphone permissions in Chrome or Edge.
-   - If evaluated in a sandboxed, headless, or firewalled environment without speech network connectivity, the browser will surface an informative banner (`Speech recognition error: network`). In such cases, use the **Clearly Labelled Text Input Fallback** which executes the exact same deterministic parsing and two-stage review pipeline.
+   - Browser Web Speech API (`SpeechRecognition`) in Chrome/Edge requires microphone permissions and internet connectivity to browser speech recognition services.
+   - In sandboxed, firewalled, or offline environments without speech service access, Chromium surfaces an informative banner (`Speech recognition error: network`). In such environments, use the **Clearly Labelled Text Input Fallback** which executes the exact same deterministic parsing, preview, and confirmation pipeline without external connectivity.
 3. **Audio Playback in Unattended Environments**:
    - If browser autoplay policies block initial speech playback, click the **"Read Aloud"** or **"Replay"** button. The complete verbatim text transcript of the briefing is always rendered in the callout box for 100% text accessibility.
 
 ---
 
-## Known Limitations
+## Known Limitations & Technical Disclosures
 
-1. **Indic Native Script Keyword Parsing**: While Hindi (Devanagari) and Telugu native script transcripts are preserved 100% verbatim in database records and search queries, domain tokenization (e.g. recognizing specific Indian dish names or table numbers) is optimized for Indian English phonetic terminology.
-2. **Compound Conjunction Queries**: Queries joining two disparate questions into a single sentence (e.g., *"Did the chicken arrive and also what is the AC technician's phone number?"*) will match against the primary detected entity.
-3. **Headless Docker Speech Support**: Running in a headless server environment without audio output devices relies on the verbatim text briefing interface.
+1. **Speech Recognition vs Text Fallback**:
+   - Live English speech capture has been verified in compatible browsers (Chrome, Edge).
+   - Multilingual support for Hindi (`hi-IN`) and Telugu (`te-IN`): Native-script text input and 100% verbatim database storage/search retrieval are verified. Live microphone recognition for Indic scripts relies on browser-level Web Speech API speech models and connectivity.
+2. **Deterministic Extraction Scope**:
+   - Domain attribute extraction (e.g. table number or specific Indian dish tagging) is tuned for Indian English restaurant terminology. Unrecognized native script entities default to `general` category and preserve 100% of the raw transcript verbatim.
+3. **Host Docker Verification**:
+   - As disclosed above, Docker configuration is provided and verified for syntax/portability, but live container execution was not run on this host machine due to missing local Docker daemon.
