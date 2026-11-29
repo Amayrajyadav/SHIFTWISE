@@ -33,7 +33,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   return (
     <nav className="w-full border-b border-border bg-surface sticky top-16 z-30">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 py-1.5">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-2 py-1.5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
