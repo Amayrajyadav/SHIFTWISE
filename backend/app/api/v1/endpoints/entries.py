@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Path
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, desc
 from typing import List, Optional
@@ -8,7 +8,10 @@ from app.schemas.entry import (
     OperationalEntryCreate,
     OperationalEntryUpdate,
     OperationalEntryResolve,
-    OperationalEntryResponse
+    OperationalEntryResponse,
+    CategoryType,
+    PriorityType,
+    StatusType,
 )
 from app.services.entry_service import EntryService
 
@@ -105,7 +108,7 @@ def create_entry(
 
 @router.get("/{entry_id}", response_model=OperationalEntryResponse)
 def get_entry(
-    entry_id: int,
+    entry_id: int = Path(..., ge=1),
     db: Session = Depends(get_db)
 ):
     entry = EntryService.get_entry_by_id(db=db, entry_id=entry_id)
@@ -116,8 +119,8 @@ def get_entry(
 
 @router.patch("/{entry_id}", response_model=OperationalEntryResponse)
 def update_entry(
-    entry_id: int,
     update_in: OperationalEntryUpdate,
+    entry_id: int = Path(..., ge=1),
     db: Session = Depends(get_db)
 ):
     entry = EntryService.update_entry(db=db, entry_id=entry_id, update_in=update_in)
@@ -128,14 +131,17 @@ def update_entry(
 
 @router.post("/{entry_id}/resolve", response_model=OperationalEntryResponse)
 def resolve_entry(
-    entry_id: int,
     resolve_in: OperationalEntryResolve,
+    entry_id: int = Path(..., ge=1),
     db: Session = Depends(get_db)
 ):
     """
     Mark an operational record as resolved with resolution context and who resolved it.
     """
-    entry = EntryService.resolve_entry(db=db, entry_id=entry_id, resolve_in=resolve_in)
-    if not entry:
+    existing = EntryService.get_entry_by_id(db=db, entry_id=entry_id)
+    if not existing:
         raise HTTPException(status_code=404, detail="Operational entry not found")
-    return entry
+    if existing.status == "resolved":
+        raise HTTPException(status_code=409, detail="Operational entry is already resolved")
+
+    return EntryService.resolve_entry(db=db, entry_id=entry_id, resolve_in=resolve_in)

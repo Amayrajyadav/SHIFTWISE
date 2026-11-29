@@ -78,6 +78,7 @@ export const ShiftHandoverView: React.FC<ShiftHandoverViewProps> = ({
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const ttsSupported = isSpeechSynthesisSupported();
 
@@ -162,6 +163,7 @@ export const ShiftHandoverView: React.FC<ShiftHandoverViewProps> = ({
     try {
       setSubmitting(true);
       setSuccessMsg(null);
+      setSubmitError(null);
 
       const handoverSummaryText = briefing?.spoken_summary || (
         openEntries.length === 0
@@ -180,7 +182,7 @@ export const ShiftHandoverView: React.FC<ShiftHandoverViewProps> = ({
       setSuccessMsg('Shift handover successfully recorded and logged in operational memory.');
       setNotes('');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Handover failed');
+      setSubmitError(err instanceof Error ? err.message : 'Handover submission failed. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -700,6 +702,16 @@ export const ShiftHandoverView: React.FC<ShiftHandoverViewProps> = ({
               className="sw-input min-h-[72px]"
             />
           </div>
+
+          {submitError && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-[8px] bg-red-50 border border-red-200 text-[13px] text-error font-medium flex items-center gap-2"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{submitError}</span>
+            </div>
+          )}
 
           {successMsg && (
             <div className="p-3.5 rounded-[8px] bg-green-50 border border-green-200 text-[13px] text-success font-medium flex items-center gap-2">

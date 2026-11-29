@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 from typing import Optional, List
-from app.schemas.entry import OperationalEntryResponse
+from app.schemas.entry import OperationalEntryResponse, CategoryType, PriorityType
 
 
 class VoiceAnalyzeRequest(BaseModel):
@@ -33,8 +33,8 @@ class VoiceAnalyzeResponse(BaseModel):
 class VoiceConfirmRequest(BaseModel):
     title: str
     transcript: str
-    category: str
-    priority: str
+    category: CategoryType
+    priority: PriorityType
     location: Optional[str] = None
     affected_item: Optional[str] = None
     quantity: Optional[str] = None
