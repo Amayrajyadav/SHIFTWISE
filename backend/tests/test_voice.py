@@ -219,3 +219,57 @@ def test_legacy_process_endpoint_backward_compatibility(client, db_session):
     assert res_commit.json()["auto_committed"] is True
     assert res_commit.json()["entry"] is not None
     assert db_session.query(OperationalEntry).count() == initial_count + 1
+
+
+def test_voice_gas_burner_reason_and_word_boundaries(client):
+    """
+    Regression: 'gas' must not be stripped into 'as ...' by reason extraction,
+    and 'gas burner' + 'flame low' must be cleanly extracted.
+    """
+    res = client.post("/api/v1/voice/analyze", json={
+        "transcript": "Table 3 gas burner flame low during dinner prep",
+        "shift_type": "evening"
+    })
+    assert res.status_code == 200
+    data = res.json()
+    assert data["location"] == "Table 3"
+    assert data["affected_item"] == "Gas Burner"
+    assert data["reason"] == "flame low"
+    assert not (data["reason"] or "").startswith("as ")
+
+
+def test_voice_espresso_machine_word_boundary_no_ac_false_match(client):
+    """
+    Regression: 'machine' must not match substring 'ac', and espresso machine
+    steam wand + leaking pressure must be extracted accurately.
+    """
+    res = client.post("/api/v1/voice/analyze", json={
+        "transcript": "Table 9 espresso machine steam wand leaking pressure during dinner prep",
+        "shift_type": "evening"
+    })
+    assert res.status_code == 200
+    data = res.json()
+    assert data["location"] == "Table 9"
+    assert data["affected_item"] != "Ac"
+    assert "Espresso Machine" in data["affected_item"]
+    assert data["reason"] == "leaking pressure"
+
+
+def test_voice_reason_because_boundary_preserves_words(client):
+    """
+    Regression: words ending in 'as' (e.g. 'has', 'gas', 'was') must not trigger
+    'as <reason>' extraction, while explicit 'as <reason>' / 'because <reason>' still work.
+    """
+    res_has = client.post("/api/v1/voice/analyze", json={
+        "transcript": "Table 2 has a broken chair",
+        "shift_type": "morning"
+    })
+    assert res_has.status_code == 200
+    assert res_has.json()["reason"] == "broken"
+
+    res_because = client.post("/api/v1/voice/analyze", json={
+        "transcript": "Fryer stopped working because thermostat failed",
+        "shift_type": "morning"
+    })
+    assert res_because.status_code == 200
+    assert "because thermostat failed" in res_because.json()["reason"]

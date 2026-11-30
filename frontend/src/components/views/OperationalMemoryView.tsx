@@ -68,51 +68,53 @@ export const OperationalMemoryView: React.FC<OperationalMemoryViewProps> = ({
       {/* Header & Description */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-white">
+          <h2 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-text-primary">
             Operational Memory Bank
           </h2>
-          <p className="text-xs text-zinc-400 mt-1">
+          <p className="text-sm text-text-secondary mt-1">
             Complete record of spoken shift notes, equipment statuses, and resolution logs.
           </p>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
             onClick={onRefresh}
-            className="p-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[8px] bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-gray-50 transition-colors cursor-pointer"
             title="Refresh memory bank"
+            aria-label="Refresh memory bank"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
-          <div className="text-xs text-zinc-400 bg-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-800">
-            Showing <span className="font-semibold text-white">{filteredEntries.length}</span> of {entries.length} items
+          <div className="text-[13px] text-text-secondary bg-surface px-3 py-2.5 rounded-[8px] border border-border">
+            Showing <span className="font-semibold text-text-primary">{filteredEntries.length}</span> of {entries.length} items
           </div>
         </div>
       </div>
 
       {/* Search and Filters Bar */}
-      <div className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+      <div className="sw-card p-4 space-y-3">
         {/* Search Input */}
         <div className="relative">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search notes, spoken transcripts, tables, items, reporter names..."
-            className="w-full pl-10 pr-4 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-all"
+            className="sw-input !pl-10"
           />
         </div>
 
         {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <span className="text-zinc-500 font-medium mr-1 flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-[13px]">
+          <span className="text-text-secondary font-medium mr-1 flex items-center gap-1.5">
             <Filter className="w-3.5 h-3.5" /> Filters:
           </span>
 
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 text-xs focus:outline-none focus:border-amber-500 cursor-pointer"
+            className="sw-select"
+            aria-label="Filter by category"
           >
             {categories.map((c) => (
               <option key={c.value} value={c.value}>
@@ -124,7 +126,8 @@ export const OperationalMemoryView: React.FC<OperationalMemoryViewProps> = ({
           <select
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
-            className="px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 text-xs focus:outline-none focus:border-amber-500 cursor-pointer"
+            className="sw-select"
+            aria-label="Filter by priority"
           >
             {priorities.map((p) => (
               <option key={p.value} value={p.value}>
@@ -136,7 +139,8 @@ export const OperationalMemoryView: React.FC<OperationalMemoryViewProps> = ({
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 text-xs focus:outline-none focus:border-amber-500 cursor-pointer"
+            className="sw-select"
+            aria-label="Filter by status"
           >
             {statuses.map((s) => (
               <option key={s.value} value={s.value}>
@@ -153,7 +157,7 @@ export const OperationalMemoryView: React.FC<OperationalMemoryViewProps> = ({
                 setSelectedStatus('all');
                 setSearch('');
               }}
-              className="text-xs text-amber-400 hover:underline px-2 py-1"
+              className="min-h-[44px] px-3 text-[13px] font-semibold text-primary hover:text-primary-hover hover:underline cursor-pointer"
             >
               Reset filters
             </button>
@@ -163,9 +167,9 @@ export const OperationalMemoryView: React.FC<OperationalMemoryViewProps> = ({
 
       {/* Entries List */}
       {filteredEntries.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl bg-zinc-900/30 border border-zinc-800/60">
-          <p className="text-sm font-semibold text-zinc-300">No matching operational records found</p>
-          <p className="text-xs text-zinc-500 mt-1">Try adjusting your filters or search keywords.</p>
+        <div className="sw-card p-10 text-center">
+          <p className="text-base font-semibold text-text-primary">No matching operational records found</p>
+          <p className="text-sm text-text-secondary mt-1">Try adjusting your filters or search keywords.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -175,58 +179,60 @@ export const OperationalMemoryView: React.FC<OperationalMemoryViewProps> = ({
             return (
               <div
                 key={entry.id}
-                className={`p-5 rounded-2xl border transition-all ${
+                className={`rounded-[12px] border p-5 transition-colors ${
                   isResolved
-                    ? 'bg-zinc-950/40 border-zinc-800/50 opacity-80'
-                    : 'bg-zinc-900/80 hover:bg-zinc-900 border-zinc-800 shadow-sm'
+                    ? 'bg-gray-50 border-border text-text-secondary'
+                    : 'bg-surface border-border shadow-xs hover:border-gray-300 border-l-4 border-l-primary'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                  <div className="space-y-2.5 flex-1">
+                  <div className="space-y-3 flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge type="status" value={entry.status} />
                       <Badge type="priority" value={entry.priority} />
                       <Badge type="category" value={entry.category} />
-                      <span className="text-[11px] text-zinc-500 font-mono">#{entry.id}</span>
+                      <span className="text-xs text-text-secondary font-mono">#{entry.id}</span>
                     </div>
 
-                    <h3 className="text-base font-semibold text-white">{entry.title}</h3>
+                    <h3 className={`text-lg font-semibold ${isResolved ? 'text-text-secondary' : 'text-text-primary'}`}>
+                      {entry.title}
+                    </h3>
 
                     {/* Preserved Original Transcript Block (Principle 4) */}
-                    <div className="p-3 rounded-xl bg-zinc-950 border border-zinc-800/80">
-                      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-400/90 mb-1">
-                        <MessageSquare className="w-3 h-3" />
+                    <div className="p-3.5 rounded-[8px] bg-background border border-border">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary mb-1">
+                        <MessageSquare className="w-3.5 h-3.5" />
                         <span>Preserved Original Transcript</span>
                       </div>
-                      <p className="text-xs text-zinc-300 italic font-mono leading-relaxed">
+                      <p className="text-[13px] sm:text-sm text-text-primary italic font-mono leading-relaxed">
                         "{entry.transcript}"
                       </p>
                     </div>
 
                     {/* Structured Extraction Metadata Chips */}
                     {(entry.location || entry.affected_item || entry.quantity || entry.responsible_person || entry.reason) && (
-                      <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[13px]">
                         {entry.location && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300">
-                            <MapPin className="w-3 h-3 text-amber-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-background border border-border text-text-primary">
+                            <MapPin className="w-3.5 h-3.5 text-primary" />
                             <span>{entry.location}</span>
                           </span>
                         )}
                         {entry.affected_item && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300">
-                            <Package className="w-3 h-3 text-blue-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-background border border-border text-text-primary">
+                            <Package className="w-3.5 h-3.5 text-secondary" />
                             <span>{entry.affected_item}</span>
                           </span>
                         )}
                         {entry.quantity && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300">
-                            <span className="text-zinc-500">Qty:</span>
-                            <span>{entry.quantity}</span>
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-background border border-border text-text-primary">
+                            <span className="text-text-secondary">Qty:</span>
+                            <span className="font-medium">{entry.quantity}</span>
                           </span>
                         )}
                         {entry.responsible_person && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300">
-                            <UserCheck className="w-3 h-3 text-emerald-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-background border border-border text-text-primary">
+                            <UserCheck className="w-3.5 h-3.5 text-success" />
                             <span>{entry.responsible_person}</span>
                           </span>
                         )}
@@ -235,27 +241,32 @@ export const OperationalMemoryView: React.FC<OperationalMemoryViewProps> = ({
 
                     {/* Resolution details if resolved */}
                     {isResolved && entry.resolution_notes && (
-                      <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20 text-xs">
-                        <span className="font-semibold text-emerald-400 block mb-0.5">
+                      <div className="p-3.5 rounded-[8px] bg-green-50 border border-green-200 text-[13px]">
+                        <span className="font-semibold text-success block mb-0.5">
                           Resolved by {entry.resolved_by || 'Staff'} on{' '}
                           {entry.resolved_at ? new Date(entry.resolved_at).toLocaleString() : 'Recent'}:
                         </span>
-                        <p className="text-zinc-300">{entry.resolution_notes}</p>
+                        <p className="text-text-primary">{entry.resolution_notes}</p>
                       </div>
                     )}
 
                     {/* Metadata Footer */}
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-500 pt-1">
-                      <span>Logged by: <span className="text-zinc-400">{entry.logged_by}</span></span>
-                      <span>•</span>
-                      <span>Shift: <span className="text-zinc-400">{entry.shift_type}</span></span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-text-secondary pt-0.5">
+                      <span>
+                        Logged by: <span className="font-medium text-text-primary">{entry.logged_by}</span>
+                      </span>
                       <span>•</span>
                       <span>
-                        Created: {new Date(entry.created_at).toLocaleString([], {
+                        Shift: <span className="font-medium text-text-primary">{entry.shift_type}</span>
+                      </span>
+                      <span>•</span>
+                      <span>
+                        Created:{' '}
+                        {new Date(entry.created_at).toLocaleString([], {
                           month: 'short',
                           day: 'numeric',
                           hour: '2-digit',
-                          minute: '2-digit'
+                          minute: '2-digit',
                         })}
                       </span>
                     </div>
@@ -264,7 +275,7 @@ export const OperationalMemoryView: React.FC<OperationalMemoryViewProps> = ({
                   {!isResolved && (
                     <button
                       onClick={() => onOpenResolve(entry)}
-                      className="self-start sm:self-center px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-200 border border-zinc-700/80 transition-all cursor-pointer whitespace-nowrap shadow-sm"
+                      className="sw-btn-outline self-start sm:self-center shrink-0 hover:!border-success hover:!text-success"
                     >
                       Resolve Issue
                     </button>

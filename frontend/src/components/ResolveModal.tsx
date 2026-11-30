@@ -35,34 +35,42 @@ export const ResolveModal: React.FC<ResolveModalProps> = ({ entry, onClose, onRe
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-          <div className="flex items-center gap-2 text-white font-semibold">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-            <h3>Resolve Operational Issue</h3>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resolve-modal-title"
+    >
+      <div className="w-full max-w-lg bg-surface border border-border rounded-[12px] p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between pb-4 border-b border-border">
+          <div className="flex items-center gap-2.5 text-text-primary">
+            <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
+            <h3 id="resolve-modal-title" className="text-lg font-semibold">
+              Resolve Operational Issue
+            </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+            aria-label="Close modal"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[8px] text-text-secondary hover:text-text-primary hover:bg-gray-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="mt-4 p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/80">
-          <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider block">
+        <div className="mt-4 p-3.5 rounded-[8px] bg-background border border-border">
+          <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
             Target Record #{entry.id}
           </span>
-          <p className="text-sm font-medium text-zinc-200 mt-1">{entry.title}</p>
-          <p className="text-xs text-zinc-400 italic mt-1 bg-zinc-900/50 p-2 rounded border border-zinc-800/50">
+          <p className="text-[15px] font-semibold text-text-primary mt-1">{entry.title}</p>
+          <p className="text-[13px] text-text-secondary italic mt-2 bg-surface p-2.5 rounded-[6px] border border-border">
             "{entry.transcript}"
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1">
+            <label className="block text-[13px] font-semibold text-text-primary mb-1.5">
               Resolution Action & Notes *
             </label>
             <textarea
@@ -71,36 +79,40 @@ export const ResolveModal: React.FC<ResolveModalProps> = ({ entry, onClose, onRe
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Technician replaced gasket at 4 PM, freezer now maintaining -18C."
-              className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all"
+              className="sw-input min-h-[88px]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1">
+            <label className="block text-[13px] font-semibold text-text-primary mb-1.5">
               Resolved By (Name / Role)
             </label>
             <input
               type="text"
               value={resolvedBy}
               onChange={(e) => setResolvedBy(e.target.value)}
-              className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-all"
+              className="sw-input"
             />
           </div>
 
-          {error && <p className="text-xs text-rose-400">{error}</p>}
+          {error && (
+            <p className="text-[13px] font-medium text-error bg-red-50 border border-red-200 rounded-[8px] px-3 py-2">
+              {error}
+            </p>
+          )}
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-800">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-border">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+              className="sw-btn-outline w-full sm:w-auto"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition-colors disabled:opacity-50 shadow-md shadow-emerald-500/20"
+              className="sw-btn-primary w-full sm:w-auto"
             >
               {submitting ? 'Resolving...' : 'Confirm Resolution'}
             </button>

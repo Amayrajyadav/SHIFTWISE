@@ -1,3 +1,4 @@
+import re
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from typing import Optional, List, Dict, Any
@@ -75,7 +76,7 @@ class BriefingService:
             OperationalEntry.status == "resolved"
         ).order_by(desc(OperationalEntry.resolved_at), desc(OperationalEntry.created_at)).limit(5).all()
 
-        # 4. Categorize records deterministically
+        # 4. Categorize records deterministically (mutually exclusive: each record belongs to exactly one category)
         pending_orders: List[OperationalEntry] = []
         kitchen_equipment: List[OperationalEntry] = []
         supplier_delivery: List[OperationalEntry] = []
@@ -94,54 +95,49 @@ class BriefingService:
             if rec_shift and rec_shift != previous_shift:
                 carried_forward.append(record)
 
-            # Categorization logic
-            is_order = (
-                rec_cat in ["kitchen", "front_of_house", "general"] and
-                (
-                    any(kw in combined_text for kw in ["order", "delayed", "cooking", "plate", "serve", "food"]) or
-                    "table" in rec_loc
-                ) and
-                "packaging" not in combined_text and "stockout" not in combined_text
-            )
-            is_equip = (
-                rec_cat in ["maintenance", "kitchen", "general"] and
-                (
-                    any(kw in combined_text for kw in cls.EQUIPMENT_KEYWORDS) or
-                    rec_cat == "maintenance"
-                )
-            )
+            # Mutually exclusive primary category assignment
+            has_supplier_kw = any(re.search(r'\b' + re.escape(kw) + r'\b', combined_text) for kw in cls.SUPPLIER_KEYWORDS)
+            has_equip_kw = any(re.search(r'\b' + re.escape(kw) + r'\b', combined_text) for kw in cls.EQUIPMENT_KEYWORDS)
+            has_order_kw = any(re.search(r'\b' + re.escape(kw) + r'\b', combined_text) for kw in ["order", "delayed", "cooking", "plate", "serve", "food", "biryani"])
+            has_foh_kw = any(re.search(r'\b' + re.escape(kw) + r'\b', combined_text) for kw in cls.FOH_KEYWORDS)
+
             is_supplier = (
                 rec_cat == "inventory" or
-                any(kw in combined_text for kw in cls.SUPPLIER_KEYWORDS) or
-                "vendor" in combined_text or "shipment" in combined_text or "stockout" in combined_text
+                (
+                    rec_cat not in ["maintenance"] and
+                    (
+                        has_supplier_kw or
+                        "vendor" in combined_text or "shipment" in combined_text or "stockout" in combined_text
+                    )
+                )
+            )
+            is_equip = (
+                rec_cat == "maintenance" or
+                (rec_cat == "kitchen" and has_equip_kw)
+            )
+            is_order = (
+                rec_cat in ["kitchen", "front_of_house", "general"] and
+                (has_order_kw or "table" in rec_loc) and
+                "packaging" not in combined_text and "stockout" not in combined_text
             )
             is_foh = (
                 rec_cat == "front_of_house" or
-                any(kw in combined_text for kw in cls.FOH_KEYWORDS) or
+                has_foh_kw or
                 "family section" in rec_loc or "counter" in rec_loc
             )
 
-            matched_any = False
-            if is_order:
-                pending_orders.append(record)
-                matched_any = True
             if is_equip:
                 kitchen_equipment.append(record)
-                matched_any = True
-            if is_supplier:
+            elif is_order:
+                pending_orders.append(record)
+            elif is_supplier:
                 supplier_delivery.append(record)
-                matched_any = True
-            if is_foh:
+            elif is_foh:
                 customer_foh.append(record)
-                matched_any = True
-
-            if not matched_any:
-                if rec_cat == "inventory":
-                    supplier_delivery.append(record)
-                elif rec_cat == "front_of_house":
-                    customer_foh.append(record)
-                else:
-                    kitchen_equipment.append(record)
+            elif rec_cat == "kitchen":
+                kitchen_equipment.append(record)
+            else:
+                customer_foh.append(record)
 
         # High priority count
         urgent_count = sum(1 for r in all_open_records if (r.priority or "").lower() in ["urgent", "high"])
@@ -204,25 +200,40 @@ class BriefingService:
         if urgent_count > 0:
             parts.append(f"Attention required on {urgent_count} high-priority issues.")
 
+        urgent_records = [r for r in all_records if (r.priority or "").lower() == "urgent"]
+        mentioned_ids = set()
+        if urgent_records:
+            urgent_titles = "; ".join(f"'{r.title}'" for r in urgent_records)
+            parts.append(f"Urgent alerts: {urgent_titles}.")
+            mentioned_ids.update(r.id for r in urgent_records)
+
         highlights = []
-        if orders:
+        unmentioned_orders = [r for r in orders if r.id not in mentioned_ids]
+        if unmentioned_orders:
+            top_order = unmentioned_orders[0]
             order_summary = f"{len(orders)} pending order item" + ("s" if len(orders) > 1 else "")
-            top_order = orders[0]
             loc_str = f" at {top_order.location}" if top_order.location else ""
             highlights.append(f"{order_summary}, notably '{top_order.title}'{loc_str}")
+            mentioned_ids.add(top_order.id)
 
-        if equipment:
-            top_eq = equipment[0]
+        unmentioned_eq = [r for r in equipment if r.id not in mentioned_ids]
+        if unmentioned_eq:
+            top_eq = unmentioned_eq[0]
             reason_str = f" due to {top_eq.reason}" if top_eq.reason else ""
             highlights.append(f"equipment alert on '{top_eq.title}'{reason_str}")
+            mentioned_ids.add(top_eq.id)
 
-        if supplies:
-            top_sup = supplies[0]
+        unmentioned_sup = [r for r in supplies if r.id not in mentioned_ids]
+        if unmentioned_sup:
+            top_sup = unmentioned_sup[0]
             highlights.append(f"inventory shortage on '{top_sup.title}'")
+            mentioned_ids.add(top_sup.id)
 
-        if foh and not orders:
-            top_foh = foh[0]
+        unmentioned_foh = [r for r in foh if r.id not in mentioned_ids]
+        if unmentioned_foh and not unmentioned_orders:
+            top_foh = unmentioned_foh[0]
             highlights.append(f"front of house flag '{top_foh.title}'")
+            mentioned_ids.add(top_foh.id)
 
         if highlights:
             parts.append("Key updates: " + "; ".join(highlights) + ".")

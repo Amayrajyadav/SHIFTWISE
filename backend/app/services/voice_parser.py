@@ -113,14 +113,15 @@ class VoiceParserService:
     }
 
     ITEM_PATTERNS = [
-        r"(?:deep freezer|freezer|refrigerator|fridge)(?:\s+\d+)?(?:\s+(?:door|gasket|handle|rack))?",
-        r"(?:tandoor(?:\s+burner)?|burner(?:\s+\d+)?|stove|chimney|exhaust)",
-        r"(?:pos(?:\s+machine)?|billing printer|thermal (?:paper )?roll|card machine|scanner)",
-        r"(?:ac(?:\s+unit)?|air conditioner|water filter|ro filter|mixer grinder|geyser|generator)",
-        r"(?:biryanis?|chicken biryani|veg biryani|mutton biryani)",
-        r"(?:packaging (?:boxes|containers)?|biryani (?:boxes|containers)|takeaway boxes)",
-        r"(?:paneer|milk|curd|chicken|gravy|tomatoes?|onions?|potatoes?|cheese|oil|gas cylinder)",
-        r"(?:tamatar|pyaz|doodh|dahi|aloo|chulha|bartan|paalu|ullipayalu)"
+        r"\b(?:espresso machine(?:\s+steam\s+wand)?|coffee machine(?:\s+steam\s+wand)?|steam wand)\b",
+        r"\b(?:deep freezer|freezer|refrigerator|fridge)(?:\s+\d+)?(?:\s+(?:door|gasket|handle|rack))?\b",
+        r"\b(?:gas\s+burner(?:\s+\d+)?|tandoor(?:\s+burner)?|burner(?:\s+\d+)?|stove|chimney|exhaust)\b",
+        r"\b(?:pos(?:\s+machine)?|billing printer|thermal (?:paper )?roll|card machine|scanner)\b",
+        r"\b(?:ac(?:\s+unit)?|air conditioner|water filter|ro filter|mixer grinder|geyser|generator)\b",
+        r"\b(?:biryanis?|chicken biryani|veg biryani|mutton biryani)\b",
+        r"\b(?:packaging (?:boxes|containers)?|biryani (?:boxes|containers)|takeaway boxes)\b",
+        r"\b(?:paneer|milk|curd|chicken|gravy|tomatoes?|onions?|potatoes?|cheese|oil|gas cylinder)\b",
+        r"\b(?:tamatar|pyaz|doodh|dahi|aloo|chulha|bartan|paalu|ullipayalu)\b"
     ]
 
     LOCATION_PATTERNS = [
@@ -137,8 +138,8 @@ class VoiceParserService:
 
     REASON_PATTERNS = [
         r"\b(?:because|due to|as|reason is|issue is|since)\b\s+([^.,;]+)",
-        r"(?:loose|leaking(?: water)?|not working|stopped working|broken|low pressure|low flame|temperature rising|finished|empty|sparking|smelling)",
-        r"(?:kharab ho gaya|chal nahi raha|pani tapak raha|pani cheyatledu|virigipoyindi)"
+        r"\b(?:loose|leaking(?:\s+pressure|\s+water)?|not working|stopped working|broken|low pressure|low flame|flame low|temperature rising|finished|empty|sparking|smelling)\b",
+        r"\b(?:kharab ho gaya|chal nahi raha|pani tapak raha|pani cheyatledu|virigipoyindi)\b"
     ]
 
     PERSON_PATTERNS = [

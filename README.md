@@ -161,8 +161,11 @@ SHIFTWISE starts **completely out-of-the-box with safe default configuration**.
 |---|---|---|
 | `PORT` | `8000` | Backend server port |
 | `HOST` | `0.0.0.0` | Backend bind host |
-| `DATABASE_URL` | `sqlite:///./shiftwise.db` | SQLAlchemy SQLite database path |
+| `DATABASE_URL` | `sqlite:///./shiftwise.db` | SQLAlchemy SQLite database path (relative to the backend's current working directory; use an absolute path or separate filename such as `sqlite:///./shiftwise_demo.db` for isolation) |
 | `VITE_API_BASE_URL` | `/api/v1` | Frontend API reverse-proxy / base path |
+
+> [!IMPORTANT]
+> **Security & Deployment Notice:** SHIFTWISE is designed for single-restaurant local/LAN operation and hackathon evaluation. **Authentication and role-based access control (RBAC) are not implemented.** Before deploying to a public or multi-user network, add authentication/authorization middleware and restrict `CORS_ORIGINS` to trusted production origins.
 
 ---
 
@@ -189,11 +192,13 @@ docker compose down
 ### Option B: Running Locally (Development Mode — Fully Verified)
 
 #### 1. Backend Setup
+Run from the repository root (stores `shiftwise.db` in the root directory) or from `backend/` (stores `backend/shiftwise.db`):
 ```bash
 cd backend
 pip install -r requirements.txt
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
+*(To run from the repository root against an explicit SQLite file, set `$env:PYTHONPATH='backend'` and `$env:DATABASE_URL='sqlite:///./shiftwise.db'` before starting `uvicorn`.)*
 
 #### 2. Frontend Setup
 ```bash
@@ -207,7 +212,7 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## Running Automated Tests
 
-Run the complete backend test suite (50 automated tests covering health probes, operational entries, two-stage voice analyze and confirmation, transcript preservation, ambiguity detection, Hindi/Telugu vocabulary, shift sequence logic, conversational retrieval with source attribution, intelligent shift briefings, and negative/edge cases):
+Run the complete backend test suite (58 automated tests covering health probes, operational entries, strict schema/enum validation, two-stage voice analyze and confirmation, transcript preservation, ambiguity detection, Hindi/Telugu vocabulary, shift sequence logic, conversational retrieval with source attribution, intelligent shift briefings, and negative/edge cases):
 ```bash
 $env:PYTHONPATH='backend'; python -m pytest backend/tests -v
 ```

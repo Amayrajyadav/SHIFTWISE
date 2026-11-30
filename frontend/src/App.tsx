@@ -28,6 +28,7 @@ export const App: React.FC = () => {
   const [activities, setActivities] = useState<ActivityLog[]>([]);
   const [resolveTarget, setResolveTarget] = useState<OperationalEntry | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
@@ -45,8 +46,23 @@ export const App: React.FC = () => {
       if (summaryData.status === 'fulfilled') setHandoverSummary(summaryData.value);
       if (handoversData.status === 'fulfilled') setHandovers(handoversData.value);
       if (activitiesData.status === 'fulfilled') setActivities(activitiesData.value);
+
+      const failures = [healthData, entriesData, summaryData, handoversData, activitiesData].filter(
+        (r): r is PromiseRejectedResult => r.status === 'rejected'
+      );
+      if (failures.length > 0) {
+        const firstReason = failures[0].reason;
+        setLoadError(
+          firstReason instanceof Error
+            ? firstReason.message
+            : 'Unable to sync operational data from the backend.'
+        );
+      } else {
+        setLoadError(null);
+      }
     } catch (err) {
       console.error('Failed to load application data:', err);
+      setLoadError(err instanceof Error ? err.message : 'Failed to load application data.');
     } finally {
       setLoading(false);
     }
@@ -108,7 +124,7 @@ export const App: React.FC = () => {
   const activeShiftName = handoverSummary?.active_shift || 'Active Shift';
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col font-sans selection:bg-amber-500/20 selection:text-amber-200">
+    <div className="min-h-screen bg-background text-text-primary flex flex-col font-sans selection:bg-primary/15 selection:text-primary">
       {/* Top Header */}
       <Header
         health={health}
@@ -125,9 +141,27 @@ export const App: React.FC = () => {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+        {loadError && (
+          <div
+            role="alert"
+            className="mb-6 p-4 rounded-[8px] bg-red-50 border border-red-200 text-sm text-error flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <span className="font-medium">Connection issue: {loadError}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setLoadError(null);
+                loadData();
+              }}
+              className="sw-btn-outline !min-h-[44px] !px-3.5 !text-[13px] self-start sm:self-auto"
+            >
+              Retry Sync
+            </button>
+          </div>
+        )}
         {loading && entries.length === 0 ? (
-          <div className="flex items-center justify-center py-20 text-zinc-500 text-sm">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping mr-2"></span>
+          <div className="flex items-center justify-center py-20 text-text-secondary text-sm">
+            <span className="w-2.5 h-2.5 rounded-full bg-primary animate-ping mr-3"></span>
             Initializing SHIFTWISE Operational Memory...
           </div>
         ) : (
@@ -188,10 +222,10 @@ export const App: React.FC = () => {
       />
 
       {/* Footer */}
-      <footer className="border-t border-zinc-900 py-6 text-center text-xs text-zinc-500 mt-auto">
+      <footer className="border-t border-border bg-surface py-6 text-center text-[13px] text-text-secondary mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>SHIFTWISE • Voice-First Operational Memory for Small Restaurants</span>
-          <span className="font-mono text-[11px] text-zinc-600">
+          <span className="font-mono text-xs text-text-secondary">
             Engine: FastAPI + SQLite | Client: React + TypeScript
           </span>
         </div>

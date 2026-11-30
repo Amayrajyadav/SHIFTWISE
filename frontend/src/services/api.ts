@@ -16,21 +16,40 @@ import type {
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const REQUEST_TIMEOUT_MS = 10000;
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      signal: options?.signal ?? controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers,
+      },
+    });
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new Error('Request timed out. Please verify the backend service is reachable and try again.');
+    }
+    throw new Error('Network error while connecting to SHIFTWISE backend.');
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     let errorDetail = `Request failed: ${response.status} ${response.statusText}`;
     try {
       const err = await response.json();
-      if (err.detail) errorDetail = err.detail;
+      if (typeof err.detail === 'string') {
+        errorDetail = err.detail;
+      } else if (Array.isArray(err.detail) && err.detail.length > 0) {
+        errorDetail = err.detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join('; ') || errorDetail;
+      }
     } catch {
       // ignore
     }

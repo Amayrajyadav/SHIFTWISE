@@ -286,50 +286,51 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
   ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-12">
+    <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-12">
       {/* Top Header & Mode Toggle Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-text-primary">
               Voice Assistant
             </h2>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-[6px] bg-teal-50 text-primary border border-teal-200">
               Interactive Voice AI
             </span>
           </div>
-          <p className="text-xs text-zinc-400">
+          <p className="text-sm text-text-secondary">
             Ask questions about previous shifts or record new operational updates through natural voice.
           </p>
         </div>
 
         {/* Global Controls: Language & Audio */}
-        <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
+        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           {/* Language Selector */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs">
-            <Globe className="w-3.5 h-3.5 text-zinc-400" />
+          <div className="flex items-center gap-1.5 min-h-[44px] px-3 rounded-[8px] bg-surface border border-border text-[13px]">
+            <Globe className="w-4 h-4 text-text-secondary shrink-0" />
             <select
               value={language}
               onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
-              className="bg-transparent text-zinc-200 text-xs font-medium focus:outline-none cursor-pointer"
+              aria-label="Select speech language"
+              className="bg-transparent text-text-primary text-[13px] font-medium focus:outline-none cursor-pointer"
             >
-              <option value="en-IN" className="bg-zinc-900 text-zinc-200">English (India)</option>
-              <option value="hi-IN" className="bg-zinc-900 text-zinc-200">Hindi (हिन्दी)</option>
-              <option value="te-IN" className="bg-zinc-900 text-zinc-200">Telugu (తెలుగు)</option>
+              <option value="en-IN">English (India)</option>
+              <option value="hi-IN">Hindi (हिन्दी)</option>
+              <option value="te-IN">Telugu (తెలుగు)</option>
             </select>
           </div>
 
           {/* Voice Audio Feedback Toggle */}
           <button
             onClick={() => setAudioFeedback(!audioFeedback)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 min-h-[44px] px-3 rounded-[8px] border text-[13px] font-medium transition-colors cursor-pointer ${
               audioFeedback
-                ? 'bg-zinc-900 border-zinc-700 text-amber-400'
-                : 'bg-zinc-950 border-zinc-800 text-zinc-500'
+                ? 'bg-teal-50 border-teal-200 text-primary'
+                : 'bg-surface border-border text-text-secondary'
             }`}
             title="Toggle spoken voice confirmation"
           >
-            {audioFeedback ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            {audioFeedback ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             <span className="hidden sm:inline">{audioFeedback ? 'Spoken Feedback' : 'Muted'}</span>
           </button>
 
@@ -337,30 +338,31 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
           {lastSpokenText && (
             <button
               onClick={handleRepeatSpeech}
-              className="p-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[8px] bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-gray-50 transition-colors cursor-pointer"
               title="Repeat last spoken feedback"
+              aria-label="Repeat last spoken feedback"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" />
             </button>
           )}
         </div>
       </div>
 
       {/* Mode Switcher Tabs */}
-      <div className="flex rounded-2xl bg-zinc-900/80 p-1.5 border border-zinc-800">
+      <div className="flex flex-col sm:flex-row rounded-[12px] bg-surface p-1.5 border border-border gap-1.5 shadow-xs">
         <button
           onClick={() => {
             setMode('ask');
             setError(null);
           }}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-[8px] text-[14px] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
             mode === 'ask'
-              ? 'bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/20'
-              : 'text-zinc-400 hover:text-white'
+              ? 'bg-primary text-white shadow-xs'
+              : 'text-text-secondary hover:text-text-primary hover:bg-gray-50'
           }`}
         >
-          <Search className="w-4 h-4" />
-          <span>Ask Operational Memory (Q&A Retrieval)</span>
+          <Search className="w-4 h-4 shrink-0" />
+          <span>Ask Operational Memory (Q&amp;A Retrieval)</span>
         </button>
 
         <button
@@ -368,25 +370,29 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
             setMode('record');
             setError(null);
           }}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-[8px] text-[14px] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
             mode === 'record'
-              ? 'bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/20'
-              : 'text-zinc-400 hover:text-white'
+              ? 'bg-primary text-white shadow-xs'
+              : 'text-text-secondary hover:text-text-primary hover:bg-gray-50'
           }`}
         >
-          <Edit2 className="w-4 h-4" />
+          <Edit2 className="w-4 h-4 shrink-0" />
           <span>Record New Shift Note (Two-Stage)</span>
         </button>
       </div>
 
       {/* Error Alert */}
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 flex items-center justify-between gap-3 animate-in fade-in duration-200">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-            <span>{error}</span>
+        <div className="p-4 rounded-[8px] bg-red-50 border border-red-200 text-[13px] text-error flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 text-error" />
+            <span className="font-medium">{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="text-zinc-500 hover:text-white">
+          <button
+            onClick={() => setError(null)}
+            aria-label="Dismiss error"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[6px] text-error hover:bg-red-100 transition-colors cursor-pointer"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -398,73 +404,76 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
       {mode === 'ask' && (
         <div className="space-y-6">
           {/* Main Hero Microphone Console for Queries */}
-          <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-zinc-900 to-zinc-950 border border-zinc-800 shadow-2xl flex flex-col items-center justify-center text-center space-y-6 relative overflow-hidden">
+          <div className="sw-card p-8 sm:p-10 flex flex-col items-center justify-center text-center space-y-5">
             <div className="relative">
               {isListening && (
                 <>
-                  <div className="absolute inset-0 rounded-full bg-amber-500/30 animate-ping"></div>
-                  <div className="absolute -inset-4 rounded-full bg-amber-500/15 animate-pulse"></div>
+                  <div className="absolute inset-0 rounded-full bg-error/25 animate-ping"></div>
+                  <div className="absolute -inset-3 rounded-full bg-error/15 animate-pulse"></div>
                 </>
               )}
 
               <button
                 onClick={toggleListening}
                 disabled={querying}
-                className={`relative w-28 h-28 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer shadow-2xl ${
+                aria-label={isListening ? 'Stop listening' : 'Ask Memory'}
+                className={`relative w-28 h-28 rounded-full flex flex-col items-center justify-center transition-all duration-200 cursor-pointer shadow-md ${
                   isListening
-                    ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/40 scale-105'
-                    : 'bg-gradient-to-tr from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-zinc-950 shadow-amber-500/30 hover:scale-105 active:scale-95'
+                    ? 'bg-error hover:bg-red-700 text-white scale-105'
+                    : 'bg-primary hover:bg-primary-hover text-white active:scale-95'
                 }`}
               >
                 {isListening ? (
                   <>
-                    <MicOff className="w-10 h-10 animate-bounce" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider mt-1">Stop</span>
+                    <MicOff className="w-9 h-9" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider mt-1.5">Stop</span>
                   </>
                 ) : (
                   <>
-                    <Mic className="w-10 h-10" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider mt-1">Ask Memory</span>
+                    <Mic className="w-9 h-9" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider mt-1.5">Ask Memory</span>
                   </>
                 )}
               </button>
             </div>
 
             <div className="space-y-1">
-              <p className="text-base font-semibold text-zinc-100">
-                {isListening ? 'Listening to operational question...' : 'Tap the microphone to ask a question'}
+              <p className="text-base font-semibold text-text-primary">
+                {querying
+                  ? 'Searching operational memory...'
+                  : isListening
+                  ? 'Listening to operational question...'
+                  : 'Tap the microphone to ask a question'}
               </p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-[13px] text-text-secondary">
                 Ask about pending shift handovers, tables, deliveries, equipment repairs, or reporter notes.
               </p>
             </div>
           </div>
 
           {/* Editable Question Input Box */}
-          <div className="p-5 rounded-3xl bg-zinc-900/60 border border-zinc-800 space-y-3 shadow-lg">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
+          <div className="sw-card p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+                <MessageSquare className="w-3.5 h-3.5 text-primary" />
                 <span>Operational Question</span>
               </span>
-              <span className="text-[11px] text-zinc-500">Shift: {activeShift}</span>
+              <span className="text-xs text-text-secondary">Shift: {activeShift}</span>
             </div>
 
-            <div className="relative">
-              <textarea
-                rows={2}
-                value={queryText}
-                onChange={(e) => setQueryText(e.target.value)}
-                placeholder="e.g. What is pending from the previous shift? Did the chicken delivery arrive? Is Table 4 ready?"
-                className="w-full px-4 py-3 bg-zinc-950 border border-zinc-800 rounded-2xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 font-normal leading-relaxed transition-all"
-              />
-            </div>
+            <textarea
+              rows={2}
+              value={queryText}
+              onChange={(e) => setQueryText(e.target.value)}
+              placeholder="e.g. What is pending from the previous shift? Did the chicken delivery arrive? Is Table 4 ready?"
+              className="sw-input min-h-[76px]"
+            />
 
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center justify-between gap-3 pt-1">
               {queryText && (
                 <button
                   onClick={() => setQueryText('')}
-                  className="text-xs text-zinc-500 hover:text-white"
+                  className="min-h-[44px] px-3 text-[13px] font-medium text-text-secondary hover:text-text-primary cursor-pointer"
                 >
                   Clear
                 </button>
@@ -472,17 +481,17 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
               <button
                 onClick={() => handleQuerySubmit(queryText)}
                 disabled={querying || !queryText.trim()}
-                className="ml-auto px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-40 flex items-center gap-2 cursor-pointer shadow-md shadow-amber-500/20"
+                className="sw-btn-primary ml-auto"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-4 h-4" />
                 <span>{querying ? 'Searching Memory...' : 'Ask SHIFTWISE'}</span>
               </button>
             </div>
           </div>
 
           {/* Quick Example Questions */}
-          <div className="p-4 rounded-2xl bg-zinc-900/30 border border-zinc-800/60 space-y-2.5">
-            <h4 className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+          <div className="sw-card p-4 sm:p-5 space-y-3">
+            <h4 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
               Example Restaurant Operational Inquiries (Click to Ask)
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -493,9 +502,9 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                     setQueryText(q);
                     handleQuerySubmit(q);
                   }}
-                  className="text-left p-2.5 rounded-xl bg-zinc-950/70 hover:bg-zinc-900 border border-zinc-800/80 text-xs text-zinc-300 transition-colors cursor-pointer flex items-center gap-2"
+                  className="text-left min-h-[44px] px-3.5 py-2.5 rounded-[8px] bg-background hover:bg-gray-100 border border-border text-[13px] text-text-primary transition-colors cursor-pointer flex items-center gap-2.5"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
                   <span className="truncate">"{q}"</span>
                 </button>
               ))}
@@ -504,46 +513,44 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
 
           {/* CURRENT CONVERSATIONAL RESPONSE CARD */}
           {currentAnswer && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-zinc-900 to-zinc-950 border border-amber-500/30 shadow-2xl space-y-6 animate-in fade-in duration-300">
-              <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+            <div className="sw-card p-5 sm:p-6 border-l-4 border-l-primary space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
                 <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
-                  <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                  <span className="w-2.5 h-2.5 rounded-full bg-success"></span>
+                  <span className="text-xs font-semibold text-success uppercase tracking-wider">
                     Factual Answer from Operational Memory
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleRepeatSpeech}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-xs text-amber-400 cursor-pointer"
+                    className="sw-btn-outline !min-h-[44px] !px-3 !text-[13px]"
                   >
-                    <Volume2 className="w-3.5 h-3.5" />
+                    <Volume2 className="w-4 h-4 text-primary" />
                     <span>Listen</span>
                   </button>
-                  <span className="text-xs text-zinc-500 font-mono">
+                  <span className="text-xs text-text-secondary font-mono">
                     {currentAnswer.total_matches} source {currentAnswer.total_matches === 1 ? 'record' : 'records'}
                   </span>
                 </div>
               </div>
 
               {/* Conversational Answer Typography */}
-              <div className="p-4 rounded-2xl bg-zinc-950/90 border border-zinc-800/80">
-                <p className="text-base sm:text-lg font-medium text-white leading-relaxed">
+              <div className="p-4 rounded-[8px] bg-background border border-border">
+                <p className="text-base sm:text-lg font-medium text-text-primary leading-relaxed">
                   {currentAnswer.answer}
                 </p>
               </div>
 
-              {/* SOURCE ATTRIBUTION: Supporting Operational Records (Phase 5) */}
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Supporting Source Records ({currentAnswer.matching_records.length})</span>
-                  </h4>
-                </div>
+              {/* SOURCE ATTRIBUTION: Supporting Operational Records */}
+              <div className="space-y-3 pt-1">
+                <h4 className="text-xs font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
+                  <FileText className="w-4 h-4 text-primary" />
+                  <span>Supporting Source Records ({currentAnswer.matching_records.length})</span>
+                </h4>
 
                 {currentAnswer.matching_records.length === 0 ? (
-                  <p className="text-xs text-zinc-500 italic p-3 rounded-xl bg-zinc-950 border border-zinc-800">
+                  <p className="text-[13px] text-text-secondary italic p-3.5 rounded-[8px] bg-background border border-border">
                     No verified records were found in database matching this criteria.
                   </p>
                 ) : (
@@ -551,87 +558,91 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                     {currentAnswer.matching_records.map((rawRecord) => {
                       const record = entries.find((e) => e.id === rawRecord.id) || rawRecord;
                       return (
-                      <div
-                        key={record.id}
-                        className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800/80 space-y-2 text-xs"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Badge type="status" value={record.status} />
-                            <Badge type="priority" value={record.priority} />
-                            <Badge type="category" value={record.category} />
-                            <span className="font-mono text-zinc-500">#{record.id}</span>
-                            <span className="font-semibold text-zinc-200">{record.title}</span>
+                        <div
+                          key={record.id}
+                          className="p-4 rounded-[8px] bg-background border border-border space-y-2.5 text-[13px]"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <Badge type="status" value={record.status} />
+                              <Badge type="priority" value={record.priority} />
+                              <Badge type="category" value={record.category} />
+                              <span className="font-mono text-text-secondary text-xs">#{record.id}</span>
+                              <span className="font-semibold text-text-primary text-sm">{record.title}</span>
+                            </div>
+
+                            {record.status !== 'resolved' && (
+                              <button
+                                onClick={() => onOpenResolve(record)}
+                                className="sw-btn-outline !min-h-[44px] !px-3.5 !text-[13px] self-start sm:self-auto hover:!border-success hover:!text-success"
+                              >
+                                Resolve
+                              </button>
+                            )}
                           </div>
 
-                          {record.status !== 'resolved' && (
-                            <button
-                              onClick={() => onOpenResolve(record)}
-                              className="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-300 text-[11px] font-semibold transition-colors cursor-pointer self-start sm:self-auto"
-                            >
-                              Resolve
-                            </button>
-                          )}
-                        </div>
-
-                        {/* Preserved Verbatim Transcript */}
-                        <div className="p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/60 text-zinc-300 italic font-mono text-[11px]">
-                          "{record.transcript}"
-                        </div>
-
-                        {/* Metadata chips */}
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-500 pt-0.5">
-                          {record.location && (
-                            <span className="flex items-center gap-1 text-zinc-400">
-                              <MapPin className="w-3 h-3 text-amber-400" />
-                              <span>{record.location}</span>
-                            </span>
-                          )}
-                          {record.affected_item && (
-                            <span className="flex items-center gap-1 text-zinc-400">
-                              <Package className="w-3 h-3 text-blue-400" />
-                              <span>{record.affected_item}</span>
-                            </span>
-                          )}
-                          <span>Shift: <strong className="text-zinc-400">{record.shift_type}</strong></span>
-                          <span>•</span>
-                          <span>Logged by: <strong className="text-zinc-400">{record.logged_by}</strong></span>
-                          <span>•</span>
-                          <span>
-                            {new Date(record.created_at).toLocaleString([], {
-                              month: 'short',
-                              day: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                          </span>
-                        </div>
-
-                        {record.status === 'resolved' && record.resolution_notes && (
-                          <div className="p-2 rounded-lg bg-emerald-950/20 border border-emerald-500/20 text-emerald-400 text-[11px]">
-                            <strong>Resolved by {record.resolved_by}:</strong> {record.resolution_notes}
+                          {/* Preserved Verbatim Transcript */}
+                          <div className="p-2.5 rounded-[6px] bg-surface border border-border text-text-primary italic font-mono text-xs">
+                            "{record.transcript}"
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
+
+                          {/* Metadata chips */}
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary pt-0.5">
+                            {record.location && (
+                              <span className="flex items-center gap-1 text-text-primary">
+                                <MapPin className="w-3.5 h-3.5 text-primary" />
+                                <span>{record.location}</span>
+                              </span>
+                            )}
+                            {record.affected_item && (
+                              <span className="flex items-center gap-1 text-text-primary">
+                                <Package className="w-3.5 h-3.5 text-secondary" />
+                                <span>{record.affected_item}</span>
+                              </span>
+                            )}
+                            <span>
+                              Shift: <strong className="text-text-primary">{record.shift_type}</strong>
+                            </span>
+                            <span>•</span>
+                            <span>
+                              Logged by: <strong className="text-text-primary">{record.logged_by}</strong>
+                            </span>
+                            <span>•</span>
+                            <span>
+                              {new Date(record.created_at).toLocaleString([], {
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </span>
+                          </div>
+
+                          {record.status === 'resolved' && record.resolution_notes && (
+                            <div className="p-2.5 rounded-[6px] bg-green-50 border border-green-200 text-success text-xs">
+                              <strong>Resolved by {record.resolved_by}:</strong> {record.resolution_notes}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
             </div>
           )}
 
-          {/* Conversation History Area (Phase 9) */}
+          {/* Conversation History Area */}
           {history.length > 1 && (
-            <div className="p-6 rounded-3xl bg-zinc-900/40 border border-zinc-800/80 space-y-4">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <History className="w-3.5 h-3.5 text-zinc-400" />
+            <div className="sw-card p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-xs font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
+                  <History className="w-4 h-4 text-text-secondary" />
                   <span>Previous Conversational Inquiries (This Session)</span>
                 </h4>
                 <button
                   onClick={() => setHistory([])}
-                  className="text-[11px] text-zinc-500 hover:text-white"
+                  className="min-h-[44px] px-2 text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer"
                 >
                   Clear history
                 </button>
@@ -639,12 +650,12 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
 
               <div className="space-y-3">
                 {history.slice(1, 5).map((turn) => (
-                  <div key={turn.id} className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800/60 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between text-zinc-500 text-[11px]">
-                      <span className="font-semibold text-amber-400">Q: "{turn.query}"</span>
+                  <div key={turn.id} className="p-3.5 rounded-[8px] bg-background border border-border space-y-1.5 text-[13px]">
+                    <div className="flex items-center justify-between text-text-secondary text-xs">
+                      <span className="font-semibold text-primary">Q: "{turn.query}"</span>
                       <span>{turn.timestamp}</span>
                     </div>
-                    <p className="text-zinc-300">{turn.answer}</p>
+                    <p className="text-text-primary">{turn.answer}</p>
                   </div>
                 ))}
               </div>
@@ -661,43 +672,48 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
           {stage === 'input' && (
             <div className="space-y-6">
               {/* Record Microphone Console */}
-              <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-zinc-900 to-zinc-950 border border-zinc-800 shadow-2xl flex flex-col items-center justify-center text-center space-y-6 relative overflow-hidden">
+              <div className="sw-card p-8 sm:p-10 flex flex-col items-center justify-center text-center space-y-5">
                 <div className="relative">
                   {isListening && (
                     <>
-                      <div className="absolute inset-0 rounded-full bg-amber-500/30 animate-ping"></div>
-                      <div className="absolute -inset-4 rounded-full bg-amber-500/15 animate-pulse"></div>
+                      <div className="absolute inset-0 rounded-full bg-error/25 animate-ping"></div>
+                      <div className="absolute -inset-3 rounded-full bg-error/15 animate-pulse"></div>
                     </>
                   )}
 
                   <button
                     onClick={toggleListening}
                     disabled={analyzing}
-                    className={`relative w-28 h-28 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer shadow-2xl ${
+                    aria-label={isListening ? 'Stop recording' : 'Start speaking'}
+                    className={`relative w-28 h-28 rounded-full flex flex-col items-center justify-center transition-all duration-200 cursor-pointer shadow-md ${
                       isListening
-                        ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/40 scale-105'
-                        : 'bg-gradient-to-tr from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-zinc-950 shadow-amber-500/30 hover:scale-105 active:scale-95'
+                        ? 'bg-error hover:bg-red-700 text-white scale-105'
+                        : 'bg-primary hover:bg-primary-hover text-white active:scale-95'
                     }`}
                   >
                     {isListening ? (
                       <>
-                        <MicOff className="w-10 h-10 animate-bounce" />
-                        <span className="text-[10px] font-bold uppercase tracking-wider mt-1">Stop</span>
+                        <MicOff className="w-9 h-9" />
+                        <span className="text-[11px] font-semibold uppercase tracking-wider mt-1.5">Stop</span>
                       </>
                     ) : (
                       <>
-                        <Mic className="w-10 h-10" />
-                        <span className="text-[10px] font-bold uppercase tracking-wider mt-1">Speak</span>
+                        <Mic className="w-9 h-9" />
+                        <span className="text-[11px] font-semibold uppercase tracking-wider mt-1.5">Speak</span>
                       </>
                     )}
                   </button>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="text-base font-semibold text-zinc-100">
-                    {isListening ? 'Listening to operational update...' : 'Tap the microphone to speak'}
+                  <p className="text-base font-semibold text-text-primary">
+                    {analyzing
+                      ? 'Analyzing operational note...'
+                      : isListening
+                      ? 'Listening to operational update...'
+                      : 'Tap the microphone to speak'}
                   </p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-[13px] text-text-secondary">
                     {isListening
                       ? `Active language: ${language}. Speak naturally about any restaurant issue.`
                       : 'Or type directly in the editable transcript box below.'}
@@ -706,15 +722,15 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
               </div>
 
               {/* Editable Live Transcript Area */}
-              <div className="p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800 space-y-4 shadow-lg">
-                <div className="flex items-center justify-between">
+              <div className="sw-card p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Edit2 className="w-4 h-4 text-amber-400" />
-                    <h3 className="text-sm font-semibold text-zinc-200">
+                    <Edit2 className="w-4 h-4 text-primary" />
+                    <h3 className="text-base font-semibold text-text-primary">
                       Editable Operational Transcript
                     </h3>
                   </div>
-                  <span className="text-[11px] text-zinc-500">
+                  <span className="text-xs text-text-secondary">
                     {transcript.split(/\s+/).filter(Boolean).length} words
                   </span>
                 </div>
@@ -724,17 +740,19 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                   value={transcript}
                   onChange={(e) => setTranscript(e.target.value)}
                   placeholder="Spoken words will appear here in real-time. You can also type or edit this text directly before analyzing."
-                  className="w-full px-4 py-3 bg-zinc-950 border border-zinc-800 rounded-2xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 font-normal leading-relaxed transition-all"
+                  className="sw-input min-h-[104px]"
                 />
 
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                   <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <label className="text-xs text-zinc-400 shrink-0">Logged by:</label>
+                    <label className="text-[13px] font-medium text-text-secondary shrink-0">
+                      Logged by:
+                    </label>
                     <input
                       type="text"
                       value={loggedBy}
                       onChange={(e) => setLoggedBy(e.target.value)}
-                      className="px-2.5 py-1 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-zinc-200 focus:outline-none focus:border-amber-500"
+                      className="sw-input !w-auto flex-1 sm:w-48"
                     />
                   </div>
 
@@ -742,7 +760,7 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                     {transcript && (
                       <button
                         onClick={() => setTranscript('')}
-                        className="px-3 py-2 rounded-xl text-xs text-zinc-400 hover:text-white transition-colors"
+                        className="sw-btn-outline"
                       >
                         Clear
                       </button>
@@ -750,9 +768,9 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                     <button
                       onClick={() => handleAnalyze(transcript)}
                       disabled={analyzing || !transcript.trim()}
-                      className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-amber-500/20"
+                      className="sw-btn-primary w-full sm:w-auto"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-4 h-4" />
                       <span>{analyzing ? 'Analyzing Speech...' : 'Analyze Operational Note'}</span>
                     </button>
                   </div>
@@ -762,21 +780,19 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
           )}
 
           {stage === 'preview' && preview && (
-            <div className="space-y-6 animate-in fade-in duration-300">
-              <div className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-300 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-                  <span>
-                    <strong>Stage B: Reviewing Extracted Operational Data</strong> — No record has been created in the database yet. Review, edit fields if needed, and explicitly confirm below.
-                  </span>
-                </div>
+            <div className="space-y-6">
+              <div className="p-4 rounded-[8px] bg-teal-50 border border-teal-200 text-[13px] text-primary flex items-center gap-2.5">
+                <span className="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+                <span>
+                  <strong>Stage B: Reviewing Extracted Operational Data</strong> — No record has been created in the database yet. Review, edit fields if needed, and explicitly confirm below.
+                </span>
               </div>
 
               {preview.clarification_needed && preview.clarification_prompt && (
-                <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-start gap-3">
-                  <HelpCircle className="w-5 h-5 shrink-0 text-amber-400 mt-0.5" />
+                <div className="p-4 rounded-[8px] bg-amber-50 border border-amber-300 text-[13px] text-text-primary flex items-start gap-3">
+                  <HelpCircle className="w-5 h-5 shrink-0 text-warning mt-0.5" />
                   <div className="space-y-1">
-                    <span className="font-bold uppercase tracking-wider block text-[11px] text-amber-400">
+                    <span className="font-semibold uppercase tracking-wider block text-xs text-text-primary">
                       Clarification Suggested
                     </span>
                     <p>{preview.clarification_prompt}</p>
@@ -784,10 +800,10 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                 </div>
               )}
 
-              <div className="p-6 sm:p-8 rounded-3xl bg-zinc-900/90 border border-zinc-800 shadow-2xl space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
-                    <span>Confirm Operational Record</span>
+              <div className="sw-card p-5 sm:p-8 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border">
+                  <h3 className="text-lg font-semibold text-text-primary">
+                    Confirm Operational Record
                   </h3>
                   <div className="flex items-center gap-2">
                     <Badge type="category" value={editCategory} />
@@ -795,33 +811,35 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800/80 space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block font-mono">
+                <div className="p-4 rounded-[8px] bg-background border border-border space-y-1.5">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-primary block font-mono">
                     Original Verbatim Transcript (Preserved 100%)
                   </span>
-                  <p className="text-xs text-zinc-300 italic font-mono leading-relaxed">
+                  <p className="text-[13px] sm:text-sm text-text-primary italic font-mono leading-relaxed">
                     "{preview.original_transcript}"
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                  <div className="sm:col-span-2 space-y-1">
-                    <label className="text-zinc-400 font-medium">Operational Issue Headline *</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <label className="text-[13px] text-text-primary font-semibold block">
+                      Operational Issue Headline *
+                    </label>
                     <input
                       type="text"
                       required
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 focus:outline-none focus:border-amber-500"
+                      className="sw-input"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-zinc-400 font-medium">Category</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[13px] text-text-primary font-semibold block">Category</label>
                     <select
                       value={editCategory}
                       onChange={(e) => setEditCategory(e.target.value as Category)}
-                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-200 focus:outline-none focus:border-amber-500 cursor-pointer capitalize"
+                      className="sw-select w-full capitalize"
                     >
                       <option value="kitchen">Kitchen</option>
                       <option value="inventory">Inventory</option>
@@ -832,12 +850,12 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                     </select>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-zinc-400 font-medium">Priority Urgency</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[13px] text-text-primary font-semibold block">Priority Urgency</label>
                     <select
                       value={editPriority}
                       onChange={(e) => setEditPriority(e.target.value as Priority)}
-                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-200 focus:outline-none focus:border-amber-500 cursor-pointer capitalize"
+                      className="sw-select w-full capitalize"
                     >
                       <option value="urgent">Urgent</option>
                       <option value="high">High</option>
@@ -846,70 +864,78 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                     </select>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-zinc-400 font-medium">Table Number or Location</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[13px] text-text-primary font-semibold block">
+                      Table Number or Location
+                    </label>
                     <input
                       type="text"
                       value={editLocation}
                       onChange={(e) => setEditLocation(e.target.value)}
                       placeholder="e.g. Table 4, Prep Area (optional)"
-                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500"
+                      className="sw-input"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-zinc-400 font-medium">Order / Affected Item</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[13px] text-text-primary font-semibold block">
+                      Order / Affected Item
+                    </label>
                     <input
                       type="text"
                       value={editAffectedItem}
                       onChange={(e) => setEditAffectedItem(e.target.value)}
                       placeholder="e.g. Freezer 2 Gasket, Packaging boxes (optional)"
-                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500"
+                      className="sw-input"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-zinc-400 font-medium">Quantity</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[13px] text-text-primary font-semibold block">Quantity</label>
                     <input
                       type="text"
                       value={editQuantity}
                       onChange={(e) => setEditQuantity(e.target.value)}
                       placeholder="e.g. 15 boxes, 2 burner (optional)"
-                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500"
+                      className="sw-input"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-zinc-400 font-medium">Reason / Issue Symptoms</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[13px] text-text-primary font-semibold block">
+                      Reason / Issue Symptoms
+                    </label>
                     <input
                       type="text"
                       value={editReason}
                       onChange={(e) => setEditReason(e.target.value)}
                       placeholder="e.g. Gasket loose, temperature rising (optional)"
-                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500"
+                      className="sw-input"
                     />
                   </div>
 
-                  <div className="space-y-1 sm:col-span-2">
-                    <label className="text-zinc-400 font-medium">Supplier or Responsible Person</label>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <label className="text-[13px] text-text-primary font-semibold block">
+                      Supplier or Responsible Person
+                    </label>
                     <input
                       type="text"
                       value={editResponsiblePerson}
                       onChange={(e) => setEditResponsiblePerson(e.target.value)}
                       placeholder="e.g. Chef Manoj, Metro Packaging, Technician (optional)"
-                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500"
+                      className="sw-input"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-zinc-800">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-border">
                   <button
                     type="button"
                     onClick={() => {
                       setPreview(null);
                       setStage('input');
                     }}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                    className="sw-btn-outline"
                   >
                     Cancel (Discard)
                   </button>
@@ -917,9 +943,9 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setStage('input')}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="sw-btn-secondary"
                   >
-                    <Edit2 className="w-3.5 h-3.5" />
+                    <Edit2 className="w-4 h-4" />
                     <span>Edit Transcript</span>
                   </button>
 
@@ -927,9 +953,9 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                     type="button"
                     onClick={handleConfirm}
                     disabled={confirming || !editTitle.trim()}
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20"
+                    className="sw-btn-primary"
                   >
-                    <Save className="w-3.5 h-3.5" />
+                    <Save className="w-4 h-4" />
                     <span>{confirming ? 'Saving Record...' : 'Confirm & Save to Memory'}</span>
                   </button>
                 </div>
@@ -938,54 +964,54 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
           )}
 
           {stage === 'saved' && savedRecord && (
-            <div className="p-8 rounded-3xl bg-gradient-to-b from-zinc-900 to-zinc-950 border border-emerald-500/30 shadow-2xl space-y-6 animate-in fade-in duration-300">
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-                <div className="flex items-center gap-2 text-emerald-400 font-bold text-base">
-                  <CheckCircle2 className="w-5 h-5" />
+            <div className="sw-card p-6 sm:p-8 border-l-4 border-l-success space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border">
+                <div className="flex items-center gap-2 text-success font-semibold text-base sm:text-lg">
+                  <CheckCircle2 className="w-5 h-5 shrink-0" />
                   <span>Operational Memory Successfully Saved</span>
                 </div>
-                <span className="text-xs font-mono text-zinc-500">Record #{savedRecord.id}</span>
+                <span className="text-xs font-mono text-text-secondary">Record #{savedRecord.id}</span>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block">
+                  <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
                     Committed Issue
                   </span>
-                  <p className="text-lg font-bold text-white mt-0.5">{savedRecord.title}</p>
+                  <p className="text-lg font-semibold text-text-primary mt-0.5">{savedRecord.title}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge type="category" value={savedRecord.category} />
                   <Badge type="priority" value={savedRecord.priority} />
                   {savedRecord.location && (
-                    <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700/50">
-                      📍 {savedRecord.location}
+                    <span className="px-2.5 py-0.5 rounded-[6px] text-xs font-medium bg-background text-text-primary border border-border">
+                      {savedRecord.location}
                     </span>
                   )}
                   {savedRecord.affected_item && (
-                    <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700/50">
-                      📦 {savedRecord.affected_item}
+                    <span className="px-2.5 py-0.5 rounded-[6px] text-xs font-medium bg-background text-text-primary border border-border">
+                      {savedRecord.affected_item}
                     </span>
                   )}
                 </div>
 
-                <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-1">
-                  <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block font-mono">
+                <div className="p-4 rounded-[8px] bg-background border border-border space-y-1">
+                  <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider block font-mono">
                     Preserved Raw Transcript
                   </span>
-                  <p className="text-xs text-zinc-300 italic font-mono leading-relaxed">
+                  <p className="text-[13px] sm:text-sm text-text-primary italic font-mono leading-relaxed">
                     "{savedRecord.transcript}"
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-zinc-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-border">
                 <button
                   onClick={handleRepeatSpeech}
-                  className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1.5 cursor-pointer"
+                  className="sw-btn-outline"
                 >
-                  <Volume2 className="w-4 h-4" />
+                  <Volume2 className="w-4 h-4 text-primary" />
                   <span>Repeat spoken confirmation</span>
                 </button>
 
@@ -996,7 +1022,7 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                     setSavedRecord(null);
                     setStage('input');
                   }}
-                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition-all cursor-pointer shadow-md shadow-amber-500/20"
+                  className="sw-btn-primary"
                 >
                   Record Another Operational Note
                 </button>
